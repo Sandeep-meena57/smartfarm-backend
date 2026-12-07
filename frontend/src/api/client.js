@@ -1,7 +1,13 @@
 import axios from 'axios';
 
 export const TOKEN_STORAGE_KEY = 'smartfarm_token';
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim();
+if (import.meta.env.PROD && !rawApiUrl) {
+  throw new Error('VITE_API_URL is required in production');
+}
+
+export const API_BASE_URL = rawApiUrl || 'http://localhost:8080';
 
 const client = axios.create({
   baseURL: API_BASE_URL,
