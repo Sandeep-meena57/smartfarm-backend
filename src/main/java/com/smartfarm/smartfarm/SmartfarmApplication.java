@@ -3,6 +3,8 @@ package com.smartfarm.smartfarm;
 import com.smartfarm.smartfarm.entity.Role;
 import com.smartfarm.smartfarm.entity.User;
 import com.smartfarm.smartfarm.repositories.UserRepo;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -10,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+@Slf4j
 @SpringBootApplication
 @EnableScheduling
 public class SmartfarmApplication {
@@ -19,19 +22,27 @@ public class SmartfarmApplication {
 	}
 
 	@Bean
-	public CommandLineRunner createAdmin(UserRepo userRepo, PasswordEncoder passwordEncoder) {
+	public CommandLineRunner createAdmin(
+			UserRepo userRepo,
+			PasswordEncoder passwordEncoder,
+			@Value("${ADMIN_EMAIL:}") String adminEmail,
+			@Value("${ADMIN_PASSWORD:}") String adminPassword) {
 		return args -> {
-			if (userRepo.findByEmail("admin@smartfarm.com").isEmpty()) {
+			if (adminEmail == null || adminEmail.isBlank() || adminPassword == null || adminPassword.isBlank()) {
+				log.warn("ADMIN_EMAIL or ADMIN_PASSWORD not set; skipping admin seeding.");
+				return;
+			}
+			if (userRepo.findByEmail(adminEmail).isEmpty()) {
 				User admin = User.builder()
 						.name("Admin")
-						.email("admin@smartfarm.com")
-						.password(passwordEncoder.encode("Admin@123"))
+						.email(adminEmail)
+						.password(passwordEncoder.encode(adminPassword))
 						.role(Role.ADMIN)
 						.build();
 				userRepo.save(admin);
-				System.out.println("✅ Admin created: admin@smartfarm.com / Admin@123");
+				log.info("Admin seeded for email: {}", adminEmail);
 			} else {
-				System.out.println("ℹ️ Admin already exists");
+				log.info("Admin already exists for email: {}", adminEmail);
 			}
 		};
 	}

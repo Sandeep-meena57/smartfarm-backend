@@ -1,19 +1,26 @@
 package com.smartfarm.smartfarm.controller;
 
-import com.smartfarm.smartfarm.Security.JwtService;
+import com.smartfarm.smartfarm.DTO.AdminUpdateUserRequest;
+import com.smartfarm.smartfarm.DTO.UpdateProfileRequest;
+import com.smartfarm.smartfarm.DTO.UserResponse;
+import com.smartfarm.smartfarm.entity.Role;
 import com.smartfarm.smartfarm.entity.User;
-import com.smartfarm.smartfarm.repositories.UserRepo;
+import com.smartfarm.smartfarm.exception.ResourceNotFoundException;
+import com.smartfarm.smartfarm.service.CurrentUserService;
 import com.smartfarm.smartfarm.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/users")
@@ -22,47 +29,46 @@ import java.util.Optional;
 public class UserController {
 
     private final UserService userService;
-    private final JwtService jwtService;
-    private final UserRepo userRepo;
+    private final CurrentUserService currentUserService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     @Operation(summary = "Get all users - Admin only")
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.of(Optional.ofNullable(userService.getAllUser()));
+    public ResponseEntity<Page<UserResponse>> getAllUsers(Pageable pageable) {
+        return ResponseEntity.ok(userService.getAllUsers(pageable));
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get own profile by ID")
-    public ResponseEntity<User> getById(@PathVariable Long id,
-                                        @RequestHeader("Authorization") String authHeader) {
-        String email = jwtService.extractUsername(authHeader.substring(7));
-        User loggedInUser = userService.getUserByEmail(email).orElseThrow();
-        if (!loggedInUser.getId().equals(id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    @Operation(summary = "Get own profile by ID (or any user as Admin)")
+    public ResponseEntity<UserResponse> getById(@PathVariable Long id) {
+        User loggedInUser = currentUserService.getCurrentUser();
+        if (!loggedInUser.getId().equals(id) && loggedInUser.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("You do not have permission to access this resource");
         }
-        return ResponseEntity.ok(loggedInUser);
+        User targetUser = userService.getUserById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        return ResponseEntity.ok(UserResponse.from(targetUser));
     }
 
     @GetMapping("/me")
     @Operation(summary = "Get currently logged-in user")
-    public ResponseEntity<User> getCurrentUser(@RequestHeader("Authorization") String authHeader) {
-        String email = jwtService.extractUsername(authHeader.substring(7));
-        return userRepo.findByEmail(email)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+    public ResponseEntity<UserResponse> getCurrentUser() {
+        return ResponseEntity.ok(UserResponse.from(currentUserService.getCurrentUser()));
     }
 
+    @PutMapping("/me/profile")
+    @Operation(summary = "Update profile for the currently logged-in user")
+    public ResponseEntity<UserResponse> updateMyProfile(@Valid @RequestBody UpdateProfileRequest request) {
+        String email = currentUserService.getCurrentUserEmail();
+        return ResponseEntity.ok(userService.updateProfile(email, request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    @Operation(summary = "Update own profile")
-    public ResponseEntity<User> update(@PathVariable Long id, @RequestBody User user,
-                                       @RequestHeader("Authorization") String authHeader) {
-        String email = jwtService.extractUsername(authHeader.substring(7));
-        User loggedInUser = userService.getUserByEmail(email).orElseThrow();
-        if (!loggedInUser.getId().equals(id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        return ResponseEntity.ok(userService.updateUser(id, user));
+    @Operation(summary = "Update user's name - Admin only")
+    public ResponseEntity<UserResponse> update(@PathVariable Long id,
+                                               @Valid @RequestBody AdminUpdateUserRequest request) {
+        return ResponseEntity.ok(userService.updateUserName(id, request.getName()));
     }
 
     @PreAuthorize("hasRole('ADMIN')")

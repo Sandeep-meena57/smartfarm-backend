@@ -1,8 +1,16 @@
 package com.smartfarm.smartfarm.service;
 
+import com.smartfarm.smartfarm.DTO.UpdateProfileRequest;
+import com.smartfarm.smartfarm.DTO.UserResponse;
 import com.smartfarm.smartfarm.entity.User;
+import com.smartfarm.smartfarm.exception.BadRequestException;
+import com.smartfarm.smartfarm.exception.ResourceNotFoundException;
+import com.smartfarm.smartfarm.reference.MadhyaPradeshDistricts;
+import com.smartfarm.smartfarm.reference.MadhyaPradeshDistricts.DistrictInfo;
 import com.smartfarm.smartfarm.repositories.UserRepo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,17 +38,59 @@ public class UserService {
         return userRepo.findAll();
     }
 
-    public User updateUser(Long id, User updatedUser) {
+    public Page<UserResponse> getAllUsers(Pageable pageable) {
+        return userRepo.findAll(pageable).map(UserResponse::from);
+    }
+
+    public UserResponse updateUserName(Long id, String name) {
         User user = userRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
-        user.setName(updatedUser.getName());
-        user.setEmail(updatedUser.getEmail());
-        return userRepo.save(user);
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+        user.setName(name.trim());
+        return UserResponse.from(userRepo.save(user));
+    }
+
+    public UserResponse updateProfile(String email, UpdateProfileRequest request) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (request.getName() != null) {
+            user.setName(request.getName().trim());
+        }
+        if (request.getSoilType() != null) {
+            user.setSoilType(request.getSoilType());
+        }
+        if (request.getPreferredLanguage() != null) {
+            user.setPreferredLanguage(request.getPreferredLanguage());
+        }
+        if (user.getState() == null) {
+            user.setState("Madhya Pradesh");
+        }
+
+        if (request.getDistrict() != null) {
+            DistrictInfo districtInfo = MadhyaPradeshDistricts.findByName(request.getDistrict())
+                    .orElseThrow(() -> new BadRequestException(
+                            "Unknown Madhya Pradesh district: " + request.getDistrict()
+                    ));
+            user.setDistrict(districtInfo.getName());
+            if (request.getLatitude() == null && request.getLongitude() == null) {
+                user.setLatitude(districtInfo.getLatitude());
+                user.setLongitude(districtInfo.getLongitude());
+            }
+        }
+
+        if (request.getLatitude() != null) {
+            user.setLatitude(request.getLatitude());
+        }
+        if (request.getLongitude() != null) {
+            user.setLongitude(request.getLongitude());
+        }
+
+        return UserResponse.from(userRepo.save(user));
     }
 
     public void deleteUser(Long id) {
         if (!userRepo.existsById(id)) {
-            throw new RuntimeException("User not found with id: " + id);
+            throw new ResourceNotFoundException("User not found with id: " + id);
         }
         userRepo.deleteById(id);
     }

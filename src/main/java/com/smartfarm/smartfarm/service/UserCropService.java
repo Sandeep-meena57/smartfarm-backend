@@ -1,16 +1,19 @@
 package com.smartfarm.smartfarm.service;
 
+import com.smartfarm.smartfarm.DTO.UserCropResponse;
 import com.smartfarm.smartfarm.entity.Crop;
 import com.smartfarm.smartfarm.entity.User;
 import com.smartfarm.smartfarm.entity.UserCrop;
+import com.smartfarm.smartfarm.exception.BadRequestException;
+import com.smartfarm.smartfarm.exception.ResourceNotFoundException;
 import com.smartfarm.smartfarm.repositories.CropRepo;
 import com.smartfarm.smartfarm.repositories.UserCropRepo;
-import com.smartfarm.smartfarm.repositories.UserRepo;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -18,13 +21,22 @@ import java.util.List;
 public class UserCropService {
 
     private final UserCropRepo userCropRepo;
-    private final UserRepo userRepo;
     private final CropRepo cropRepo;
+    private final CurrentUserService currentUserService;
 
-    public UserCrop createUserCrop(Long cropId, double areaInAcres, String notes, LocalDate sowingDate) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepo.findByEmail(email).orElseThrow();
-        Crop crop = cropRepo.findById(cropId).orElseThrow();
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
+
+    public UserCropResponse createUserCrop(Long cropId, double areaInAcres, String notes, LocalDate sowingDate) {
+        if (areaInAcres <= 0 || areaInAcres > 1000) {
+            throw new BadRequestException("areaInAcres must be greater than 0 and at most 1000");
+        }
+        if (sowingDate == null || sowingDate.isAfter(LocalDate.now(IST_ZONE).plusYears(1))) {
+            throw new BadRequestException("sowingDate cannot be more than 1 year in the future");
+        }
+
+        User user = currentUserService.getCurrentUser();
+        Crop crop = cropRepo.findById(cropId)
+                .orElseThrow(() -> new ResourceNotFoundException("Crop not found with id: " + cropId));
 
         UserCrop userCrop = UserCrop.builder()
                 .user(user)
@@ -34,16 +46,27 @@ public class UserCropService {
                 .notes(notes)
                 .build();
 
-        return userCropRepo.save(userCrop);
+        return UserCropResponse.from(userCropRepo.save(userCrop));
     }
 
-    public List<UserCrop> getMyCrops() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepo.findByEmail(email).orElseThrow();
-        return userCropRepo.findByUser(user);
+    public List<UserCropResponse> getMyCrops() {
+        User user = currentUserService.getCurrentUser();
+        return userCropRepo.findByUserWithCrop(user).stream()
+                .map(UserCropResponse::from)
+                .toList();
+    }
+
+    public List<UserCrop> getMyCropEntities(User user) {
+        return userCropRepo.findByUserWithCrop(user);
     }
 
     public void deleteUserCrop(Long id) {
-        userCropRepo.deleteById(id);
+        UserCrop userCrop = userCropRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User crop not found with id: " + id));
+        String email = currentUserService.getCurrentUserEmail();
+        if (userCrop.getUser() == null || !userCrop.getUser().getEmail().equals(email)) {
+            throw new AccessDeniedException("You do not have permission to delete this crop");
+        }
+        userCropRepo.delete(userCrop);
     }
 }

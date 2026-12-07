@@ -1,6 +1,6 @@
 package com.smartfarm.smartfarm.controller;
 
-import com.smartfarm.smartfarm.entity.UserCrop;
+import com.smartfarm.smartfarm.DTO.UserCropResponse;
 import com.smartfarm.smartfarm.service.UserCropService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,7 +24,7 @@ public class UserCropController {
     @Operation(summary = "Add a new crop grown by the logged-in farmer")
     @PostMapping
     @PreAuthorize("hasRole('FARMER')")
-    public ResponseEntity<UserCrop> addCrop(
+    public ResponseEntity<UserCropResponse> addCrop(
             @RequestParam Long cropId,
             @RequestParam double areaInAcres,
             @RequestParam(required = false) String notes,
@@ -36,7 +36,7 @@ public class UserCropController {
     @Operation(summary = "Get all crops grown by the logged-in farmer")
     @GetMapping
     @PreAuthorize("hasRole('FARMER')")
-    public ResponseEntity<List<UserCrop>> myCrops() {
+    public ResponseEntity<List<UserCropResponse>> myCrops() {
         return ResponseEntity.ok(userCropService.getMyCrops());
     }
 

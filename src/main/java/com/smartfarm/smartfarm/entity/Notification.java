@@ -20,5 +20,7 @@ public class Notification {
 
     private boolean sent;
 
+    private Boolean isRead = false;
+
     private LocalDateTime createdAt;
 }

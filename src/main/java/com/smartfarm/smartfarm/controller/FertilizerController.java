@@ -1,15 +1,17 @@
 package com.smartfarm.smartfarm.controller;
 
-import com.smartfarm.smartfarm.entity.Fertilizer;
+import com.smartfarm.smartfarm.DTO.FertilizerRequest;
+import com.smartfarm.smartfarm.DTO.FertilizerResponse;
 import com.smartfarm.smartfarm.service.FertilizerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/fertilizers")
@@ -22,33 +24,34 @@ public class FertilizerController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     @Operation(summary = "Add fertilizer - Admin only")
-    public ResponseEntity<Fertilizer> addFertilizer(@RequestBody Fertilizer fertilizer) {
-        return ResponseEntity.ok(fertilizerService.addFertilizer(fertilizer));
+    public ResponseEntity<FertilizerResponse> addFertilizer(@Valid @RequestBody FertilizerRequest request) {
+        return ResponseEntity.ok(fertilizerService.addFertilizer(request));
     }
 
     @GetMapping
     @Operation(summary = "Get all fertilizers")
-    public ResponseEntity<List<Fertilizer>> getAllFertilizers() {
-        return ResponseEntity.ok(fertilizerService.getAllFertilizer());
+    public ResponseEntity<Page<FertilizerResponse>> getAllFertilizers(Pageable pageable) {
+        return ResponseEntity.ok(fertilizerService.getAllFertilizer(pageable));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get fertilizer by ID")
-    public ResponseEntity<Fertilizer> getById(@PathVariable Long id) {
+    public ResponseEntity<FertilizerResponse> getById(@PathVariable Long id) {
         return ResponseEntity.ok(fertilizerService.getFertilizerById(id));
     }
 
     @GetMapping("/crop")
     @Operation(summary = "Get fertilizers by crop type")
-    public ResponseEntity<List<Fertilizer>> getByCrop(@RequestParam String cropName) {
-        return ResponseEntity.ok(fertilizerService.getByCrop(cropName));
+    public ResponseEntity<Page<FertilizerResponse>> getByCrop(@RequestParam String cropName, Pageable pageable) {
+        return ResponseEntity.ok(fertilizerService.getByCrop(cropName, pageable));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     @Operation(summary = "Update fertilizer - Admin only")
-    public ResponseEntity<Fertilizer> updateFertilizer(@PathVariable Long id, @RequestBody Fertilizer fertilizer) {
-        return ResponseEntity.ok(fertilizerService.updateFertilizer(id, fertilizer));
+    public ResponseEntity<FertilizerResponse> updateFertilizer(@PathVariable Long id,
+                                                               @Valid @RequestBody FertilizerRequest request) {
+        return ResponseEntity.ok(fertilizerService.updateFertilizer(id, request));
     }
 
     @PreAuthorize("hasRole('ADMIN')")

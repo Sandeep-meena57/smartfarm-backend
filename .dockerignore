@@ -1,0 +1,10 @@
+.git
+.idea
+target
+frontend
+node_modules
+.env
+*.zip
+report.md
+HELP.md
+*.log
