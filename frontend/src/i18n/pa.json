@@ -7,8 +7,47 @@
     "prices": "ਮੰਡੀ ਭਾਅ",
     "askExpert": "ਮਾਹਰ ਸਲਾਹ",
     "profile": "ਪ੍ਰੋਫ਼ਾਈਲ",
+    "more": "ਹੋਰ",
+    "notifications": "ਸੂਚਨਾਵਾਂ",
     "admin": "ਐਡਮਿਨ",
+    "backToAdmin": "ਐਡਮਿਨ 'ਤੇ ਵਾਪਸ ਜਾਓ",
     "logout": "ਲੌਗਆਉਟ"
+  },
+  "notifications": {
+    "title": "ਸੂਚਨਾਵਾਂ",
+    "subtitle": "ਮੌਸਮ ਚੇਤਾਵਨੀਆਂ, ਫ਼ਸਲ ਸਲਾਹ ਅਤੇ ਮੰਡੀ ਅੱਪਡੇਟ",
+    "bellAria": "ਸੂਚਨਾਵਾਂ, {{count}} ਅਣਪੜ੍ਹੀਆਂ",
+    "bellAriaNone": "ਸੂਚਨਾਵਾਂ, ਕੋਈ ਅਣਪੜ੍ਹੀ ਸੂਚਨਾ ਨਹੀਂ",
+    "newArrived": "{{count}} ਨਵੀਂ ਸੂਚਨਾ ਆਈ ਹੈ",
+    "markAllRead": "ਸਭ ਪੜ੍ਹੀਆਂ ਵਜੋਂ ਚਿੰਨ੍ਹਿਤ ਕਰੋ",
+    "markingAllRead": "ਅੱਪਡੇਟ ਹੋ ਰਿਹਾ ਹੈ...",
+    "markedReadSuccess": "ਸੂਚਨਾ ਪੜ੍ਹੀ ਵਜੋਂ ਚਿੰਨ੍ਹਿਤ ਕੀਤੀ ਗਈ।",
+    "markedAllReadSuccess": "ਸਾਰੀਆਂ ਲੋਡ ਸੂਚਨਾਵਾਂ ਪੜ੍ਹੀਆਂ ਵਜੋਂ ਚਿੰਨ੍ਹਿਤ ਕੀਤੀਆਂ ਗਈਆਂ।",
+    "markReadError": "ਸੂਚਨਾ ਦੀ ਸਥਿਤੀ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੀ।",
+    "viewAll": "ਸਭ ਵੇਖੋ",
+    "emptyTitle": "ਕੋਈ ਨਵੀਂ ਸੂਚਨਾ ਨਹੀਂ ਹੈ",
+    "emptyBody": "ਇਸ ਵੇਲੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ ਹੈ। ਨਵੀਂ ਮੌਸਮ ਜਾਂ ਫ਼ਸਲ ਚੇਤਾਵਨੀ ਆਉਣ 'ਤੇ ਇੱਥੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।",
+    "emptyFiltered": "ਇਸ ਫਿਲਟਰ ਲਈ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ ਮਿਲੀ।",
+    "loadMore": "ਹੋਰ ਵੇਖੋ",
+    "loadingMore": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
+    "close": "ਸੂਚਨਾਵਾਂ ਬੰਦ ਕਰੋ",
+    "justNow": "ਹੁਣੇ",
+    "filters": {
+      "all": "ਸਭ",
+      "unread": "ਅਣਪੜ੍ਹੀਆਂ",
+      "read": "ਪੜ੍ਹੀਆਂ",
+      "allTypes": "ਸਾਰੀਆਂ ਕਿਸਮਾਂ",
+      "weather": "ਮੌਸਮ",
+      "price": "ਭਾਅ",
+      "crop": "ਫ਼ਸਲ",
+      "system": "ਸਿਸਟਮ"
+    },
+    "types": {
+      "weather": "ਮੌਸਮ ਚੇਤਾਵਨੀ",
+      "price": "ਮੰਡੀ ਭਾਅ ਸੂਚਨਾ",
+      "crop": "ਫ਼ਸਲ ਸਲਾਹ",
+      "system": "ਸਿਸਟਮ ਸੂਚਨਾ"
+    }
   },
   "language": {
     "english": "English",

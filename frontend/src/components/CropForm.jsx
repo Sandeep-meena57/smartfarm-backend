@@ -191,6 +191,7 @@ export default function CropForm({ initialCrop = null, onSaved, onCancel }) {
             <div className="grid grid-cols-2 gap-2">
               <Input
                 type="number"
+                inputMode="decimal"
                 step="0.1"
                 label={t('admin.crops.tempMinLabel')}
                 value={idealTempMin}
@@ -198,6 +199,7 @@ export default function CropForm({ initialCrop = null, onSaved, onCancel }) {
               />
               <Input
                 type="number"
+                inputMode="decimal"
                 step="0.1"
                 label={t('admin.crops.tempMaxLabel')}
                 value={idealTempMax}
@@ -221,6 +223,7 @@ export default function CropForm({ initialCrop = null, onSaved, onCancel }) {
             <div className="grid grid-cols-2 gap-2">
               <Input
                 type="number"
+                inputMode="decimal"
                 step="0.1"
                 label={t('admin.crops.humidityMinLabel')}
                 value={idealHumidityMin}
@@ -228,6 +231,7 @@ export default function CropForm({ initialCrop = null, onSaved, onCancel }) {
               />
               <Input
                 type="number"
+                inputMode="decimal"
                 step="0.1"
                 label={t('admin.crops.humidityMaxLabel')}
                 value={idealHumidityMax}
@@ -265,6 +269,7 @@ export default function CropForm({ initialCrop = null, onSaved, onCancel }) {
 
           <Input
             type="number"
+            inputMode="numeric"
             min="1"
             step="1"
             label={t('admin.crops.durationLabel')}

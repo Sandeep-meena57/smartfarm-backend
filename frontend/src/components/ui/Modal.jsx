@@ -42,15 +42,17 @@ export default function Modal({
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
         >
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 8 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: 24 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className={`max-h-[90vh] w-full ${maxWidth} overflow-y-auto rounded-t-[10px] border border-border bg-surface text-text shadow-md sm:rounded-[10px]`}
+            className={`flex h-[100dvh] max-h-[100dvh] w-full flex-col bg-surface text-text shadow-md sm:h-auto sm:max-h-[90dvh] ${maxWidth} sm:rounded-[10px] sm:border sm:border-border`}
           >
             {title && (
-              <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-                <h2 className="font-heading text-xl font-semibold text-text">{title}</h2>
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4">
+                <h2 className="font-heading text-lg font-semibold text-text sm:text-xl">
+                  {title}
+                </h2>
                 {onClose && (
                   <button
                     type="button"
@@ -58,12 +60,12 @@ export default function Modal({
                     aria-label={closeLabel}
                     className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border border-border bg-surface text-muted hover:bg-surface-2 hover:text-text"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
+                    <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 )}
               </div>
             )}
-            <div className="p-5">{children}</div>
+            <div className="pb-safe flex-1 overflow-y-auto p-4 sm:p-5">{children}</div>
           </motion.div>
         </motion.div>
       )}

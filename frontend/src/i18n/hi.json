@@ -7,8 +7,47 @@
     "prices": "भाव",
     "askExpert": "सलाह लें",
     "profile": "प्रोफ़ाइल",
+    "more": "अधिक",
+    "notifications": "सूचनाएं",
     "admin": "एडमिन",
+    "backToAdmin": "एडमिन पर वापस जाएं",
     "logout": "लॉगआउट"
+  },
+  "notifications": {
+    "title": "सूचनाएं",
+    "subtitle": "मौसम चेतावनी, फसल सलाह और मंडी अपडेट",
+    "bellAria": "सूचनाएं, {{count}} अपठित",
+    "bellAriaNone": "सूचनाएं, कोई अपठित सूचना नहीं",
+    "newArrived": "{{count}} नई सूचना प्राप्त हुई",
+    "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+    "markingAllRead": "अपडेट हो रहा है...",
+    "markedReadSuccess": "सूचना पढ़ी गई के रूप में चिह्नित।",
+    "markedAllReadSuccess": "सभी लोड की गई सूचनाएं पढ़ी हुई चिह्नित की गईं।",
+    "markReadError": "सूचना की स्थिति अपडेट नहीं हो सकी।",
+    "viewAll": "सभी देखें",
+    "emptyTitle": "कोई नई सूचना नहीं है",
+    "emptyBody": "अभी सब कुछ अद्यतन है। नई मौसम या फसल चेतावनी आने पर यहाँ दिखाई देगी।",
+    "emptyFiltered": "इस फ़िल्टर से कोई सूचना मेल नहीं खाती।",
+    "loadMore": "और देखें",
+    "loadingMore": "लोड हो रहा है...",
+    "close": "सूचनाएं बंद करें",
+    "justNow": "अभी-अभी",
+    "filters": {
+      "all": "सभी",
+      "unread": "अपठित",
+      "read": "पढ़ी हुई",
+      "allTypes": "सभी प्रकार",
+      "weather": "मौसम",
+      "price": "भाव",
+      "crop": "फसल",
+      "system": "सिस्टम"
+    },
+    "types": {
+      "weather": "मौसम चेतावनी",
+      "price": "मंडी भाव सूचना",
+      "crop": "फसल सलाह",
+      "system": "सिस्टम सूचना"
+    }
   },
   "language": {
     "english": "English",

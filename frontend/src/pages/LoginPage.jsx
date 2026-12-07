@@ -162,6 +162,7 @@ export default function LoginPage() {
               ref={emailInputRef}
               id="login-email"
               type="email"
+              inputMode="email"
               autoComplete="email"
               label={t('auth.email')}
               value={email}

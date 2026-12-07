@@ -41,8 +41,8 @@ export default function PriceCard({ item, trendPoints, featured = false }) {
     trendPoints[trendPoints.length - 1].pricePerKg < trendPoints[0].pricePerKg;
 
   return (
-    <Card as="article" interactive className={featured ? 'p-5' : 'p-4'}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <Card as="article" interactive className={featured ? 'p-4 @sm:p-5' : 'p-4'}>
+      <div className="flex flex-col gap-3 @sm:flex-row @sm:items-start @sm:justify-between">
         <div>
           <h3 className="font-heading text-lg font-semibold text-text sm:text-xl">
             {item.cropName}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  Bell,
   Bug,
   FlaskConical,
   LogOut,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { NotificationBell } from '../features/notifications';
 import { Badge, Button, LanguageSwitcher, ThemeSwitcher } from './ui';
 
 const ADMIN_TABS = [
@@ -45,41 +47,47 @@ export default function AdminLayout({ activeTab, onTabChange, children }) {
   };
 
   return (
-    <div className="theme-transition flex min-h-screen flex-col bg-bg text-text">
+    <div className="theme-transition flex min-h-[100dvh] flex-col bg-bg text-text">
       <header className="theme-transition sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t('admin.menuLabel')}
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] border border-border bg-surface text-text hover:bg-surface-2 md:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border border-border bg-surface text-text hover:bg-surface-2 md:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <span className="font-heading text-xl font-bold tracking-tight text-text sm:text-2xl">
+            <span className="truncate font-heading text-lg font-bold tracking-tight text-text sm:text-2xl">
               {t('appName')}
             </span>
             <Badge tone="amber">{t('admin.badge')}</Badge>
           </div>
 
-          <div className="flex items-center gap-2">
-            <ThemeSwitcher />
-            <LanguageSwitcher />
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden md:block">
+              <ThemeSwitcher />
+            </div>
+            <div className="hidden md:block">
+              <LanguageSwitcher />
+            </div>
+            <NotificationBell />
             <Button
               variant="ghost"
               size="sm"
               onClick={handleLogout}
               aria-label={t('nav.logout')}
+              className="hidden md:inline-flex"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('nav.logout')}</span>
+              <span>{t('nav.logout')}</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4 py-5 sm:px-6 sm:py-6">
         {/* Collapsible Desktop Sidebar */}
         <aside
           className={`hidden shrink-0 transition-[width] duration-200 md:block ${
@@ -92,7 +100,7 @@ export default function AdminLayout({ activeTab, onTabChange, children }) {
                 type="button"
                 onClick={() => setCollapsed((prev) => !prev)}
                 aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-[6px] text-muted hover:bg-surface-2 hover:text-text"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] text-muted hover:bg-surface-2 hover:text-text"
               >
                 {collapsed ? (
                   <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -131,7 +139,7 @@ export default function AdminLayout({ activeTab, onTabChange, children }) {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 pb-16 md:pb-8">{children}</main>
+        <main className="min-w-0 flex-1 pb-12">{children}</main>
       </div>
 
       {/* Mobile Drawer */}
@@ -155,7 +163,7 @@ export default function AdminLayout({ activeTab, onTabChange, children }) {
               animate={{ x: 0 }}
               exit={prefersReducedMotion ? undefined : { x: '-100%' }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="flex h-full w-64 flex-col border-r border-border bg-surface p-4 shadow-md"
+              className="pb-safe flex h-[100dvh] w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-surface p-4 shadow-md"
             >
               <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
@@ -166,7 +174,7 @@ export default function AdminLayout({ activeTab, onTabChange, children }) {
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close navigation menu"
-                  className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[6px] text-muted hover:bg-surface-2 hover:text-text"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] text-muted hover:bg-surface-2 hover:text-text"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -191,7 +199,39 @@ export default function AdminLayout({ activeTab, onTabChange, children }) {
                     </button>
                   );
                 })}
+
+                <Link
+                  to="/notifications"
+                  onClick={() => setDrawerOpen(false)}
+                  className="flex min-h-[44px] w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left text-sm font-medium text-muted hover:bg-surface-2 hover:text-text"
+                >
+                  <Bell className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('notifications.title')}</span>
+                </Link>
               </nav>
+
+              <div className="mt-6 space-y-3 border-t border-border pt-4">
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
+                    {t('theme.label')}
+                  </p>
+                  <ThemeSwitcher showLabels className="w-full justify-between" />
+                </div>
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
+                    {t('language.switchLabel')}
+                  </p>
+                  <LanguageSwitcher fullWidth />
+                </div>
+                <Button
+                  variant="ghost"
+                  className="w-full text-danger hover:bg-danger-soft"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('nav.logout')}</span>
+                </Button>
+              </div>
             </motion.div>
           </motion.div>
         )}

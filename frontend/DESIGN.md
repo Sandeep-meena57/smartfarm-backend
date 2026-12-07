@@ -58,3 +58,18 @@ Hero titles scale fluidly via `.editorial-hero` (`clamp(1.75rem, 3.2vw, 2.75rem)
 - `StatTile` (animated `tabular-nums` count-up + Lucide trend arrow)
 - `ThemeSwitcher` & `LanguageSwitcher`
 - `EmptyState` & `ErrorState`
+
+## 5. Notification Center (`src/features/notifications/`)
+
+- `useNotifications.jsx` (`NotificationsProvider`): fetches `GET /api/notifications`, polls every `60s` while `document.visibilityState === 'visible'` (pauses when hidden), debounces panel opens, cancels in-flight requests via `AbortController`, and provides optimistic UI + rollback for `markAsRead(id)` (`PUT /api/notifications/{id}/read`) and `markAllAsRead()`.
+- Because the backend `NotificationController` does not expose dedicated `/unread-count` or `/read-all` endpoints or `type`/`title`/`link` fields, the UI derives unread counts client-side, iterates `PUT /{id}/read` for batch mark-read, infers type icons/links from message & crop metadata, and renders the backend `message` verbatim.
+- `NotificationBell` renders in the top bar for all authenticated routes (`Layout` and `AdminLayout`) with an amber `accent-2` badge capped at `9+`, `aria-label` unread count, `aria-live="polite"` new-alert announcements, and `NotificationPanel` (desktop dropdown / mobile `100dvh` full-screen sheet with focus trap and `Escape` close).
+- `NotificationsPage` (`/notifications`) supports client-side type and read/unread filtering plus paginated loading.
+
+## 6. Responsive QA Checklist
+
+- **Mobile-First CSS & Viewport**: `viewport-fit=cover`, `min-h-[100dvh]` layout shells, `env(safe-area-inset-bottom)` safe-area padding on mobile bottom navigation, `16px` minimum font size on form fields (`input`, `select`, `textarea`) to prevent iOS zoom, and `inputMode` (`decimal`, `numeric`, `email`).
+- **Navigation**: Mobile uses 4 primary bottom-nav destinations (`Today`, `My Crops`, `Prices`, `Ask Expert`) + a `More` drawer (`Profile`, `Notifications`, `ThemeSwitcher`, `LanguageSwitcher`, `Logout`), all >= `44x44px` touch targets; desktop uses top nav + collapsible admin sidebar.
+- **Dashboard Bento Ordering**: Single-column mobile order prioritizes **Recommendation -> Alerts -> Weather -> Prices -> Calendar**, expanding to an asymmetric 12-column bento grid at `md:` (`768px+`).
+- **Tables, Charts & Modals**: Tables convert to stacked cards below `768px` (`DataTable`) with sticky first column on tablet/desktop horizontal scroll; Recharts axes reduce ticks and font sizes below `640px`; `Modal` renders as a bottom sheet spanning `100dvh` on mobile; key cards use `@container` queries.
+- **Verified Viewports & Languages**: Audited at `360px`, `390px`, `768px`, `1024px`, and `1440px` across `/login`, `/register`, `/today`, `/my-crops`, `/prices`, `/ask-expert`, `/notifications`, `/profile`, and `/admin`, and at `360px` across `en`, `hi` (Devanagari), `mr` (Devanagari), and `pa` (Gurmukhi) with `0` horizontal overflow (`scrollWidth === innerWidth`) and `0` runtime errors.

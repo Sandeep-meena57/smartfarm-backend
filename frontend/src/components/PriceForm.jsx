@@ -142,6 +142,7 @@ export default function PriceForm({ initialItem = null, onSaved, onCancel }) {
           <Input
             id={isEdit ? `edit-price-${initialItem.id}` : 'add-price'}
             type="number"
+            inputMode="decimal"
             step="0.01"
             min="0.01"
             max="99999.99"

@@ -40,6 +40,13 @@ function formatMoney(value) {
   return Number.isInteger(num) ? String(num) : num.toFixed(2);
 }
 
+function getLocale(lang) {
+  if (lang?.startsWith('hi')) return 'hi-IN';
+  if (lang?.startsWith('mr')) return 'mr-IN';
+  if (lang?.startsWith('pa')) return 'pa-IN';
+  return 'en-IN';
+}
+
 function formatShortDate(dateStr, locale) {
   if (!dateStr) return '';
   const parts = String(dateStr).split('-').map(Number);
@@ -87,6 +94,11 @@ export default function PriceTrendChart({
   const { theme } = useTheme();
   const gradientId = useId().replace(/:/g, '');
   const [colors, setColors] = useState(() => readThemeChartColors());
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 639px)').matches
+      : false
+  );
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
@@ -95,17 +107,21 @@ export default function PriceTrendChart({
     return () => window.cancelAnimationFrame(id);
   }, [theme]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   if (!Array.isArray(points) || points.length === 0) {
     return null;
   }
 
-  const locale = i18n.language?.startsWith('hi')
-    ? 'hi-IN'
-    : i18n.language?.startsWith('mr')
-    ? 'mr-IN'
-    : i18n.language?.startsWith('pa')
-    ? 'pa-IN'
-    : 'en-IN';
+  const locale = getLocale(i18n.language);
 
   const data = points.map((pt, idx) => {
     const kg = typeof pt === 'object' && pt !== null ? Number(pt.pricePerKg) : Number(pt);
@@ -137,7 +153,7 @@ export default function PriceTrendChart({
           margin={
             compact
               ? { top: 6, right: 6, left: 6, bottom: 2 }
-              : { top: 10, right: 12, left: -12, bottom: 0 }
+              : { top: 10, right: 10, left: isMobile ? -16 : -10, bottom: 0 }
           }
         >
           <defs>
@@ -161,8 +177,9 @@ export default function PriceTrendChart({
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: colors.muted, fontSize: 11 }}
-              minTickGap={20}
+              tick={{ fill: colors.muted, fontSize: isMobile ? 10 : 11 }}
+              tickCount={isMobile ? 3 : 6}
+              minTickGap={isMobile ? 34 : 20}
             />
           )}
 
@@ -170,15 +187,17 @@ export default function PriceTrendChart({
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fill: colors.muted, fontSize: 11 }}
+              tick={{ fill: colors.muted, fontSize: isMobile ? 10 : 11 }}
+              tickCount={isMobile ? 3 : 5}
               domain={['auto', 'auto']}
-              width={48}
+              width={isMobile ? 38 : 48}
             />
           )}
 
           <Tooltip
             content={<CustomPriceTooltip colors={colors} t={t} locale={locale} />}
             cursor={{ stroke: colors.border, strokeWidth: 1 }}
+            trigger="hover"
           />
 
           <Area
@@ -187,8 +206,8 @@ export default function PriceTrendChart({
             stroke={strokeColor}
             strokeWidth={1.85}
             fill={`url(#grad-${gradientId})`}
-            dot={data.length === 1 ? { r: 4, fill: strokeColor, strokeWidth: 0 } : false}
-            activeDot={{ r: 4, fill: strokeColor, stroke: colors.surface, strokeWidth: 1.5 }}
+            dot={data.length <= 12 ? { r: isMobile ? 3.5 : 3, fill: strokeColor, strokeWidth: 0 } : false}
+            activeDot={{ r: 5, fill: strokeColor, stroke: colors.surface, strokeWidth: 1.5 }}
             isAnimationActive={false}
           />
         </AreaChart>

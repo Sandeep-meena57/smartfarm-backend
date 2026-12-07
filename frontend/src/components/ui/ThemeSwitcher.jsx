@@ -29,14 +29,14 @@ export default function ThemeSwitcher({ showLabels = false, className = '' }) {
             aria-label={label}
             aria-pressed={isActive}
             title={label}
-            className={`theme-transition inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 rounded-[6px] px-2 text-xs font-medium ${
+            className={`theme-transition inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[6px] px-2.5 text-xs font-medium ${
               isActive
                 ? 'bg-surface text-accent shadow-sm'
                 : 'text-muted hover:text-text'
             }`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {showLabels && <span className="hidden sm:inline">{label}</span>}
+            {showLabels && <span>{label}</span>}
           </button>
         );
       })}

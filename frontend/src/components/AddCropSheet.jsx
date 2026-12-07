@@ -219,10 +219,11 @@ export default function AddCropSheet({ open, onClose, onAdded }) {
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             id="crop-area"
             type="number"
+            inputMode="decimal"
             step="0.1"
             min="0.01"
             max="1000"
@@ -253,9 +254,11 @@ export default function AddCropSheet({ open, onClose, onAdded }) {
           placeholder={t('myCrops.notesPlaceholder')}
         />
 
-        <Button type="submit" size="lg" className="w-full" loading={submitting}>
-          {submitting ? t('myCrops.submittingAdd') : t('myCrops.submitAdd')}
-        </Button>
+        <div className="sticky bottom-0 border-t border-border bg-surface pt-3 pb-1 sm:static sm:border-0 sm:bg-transparent sm:pt-0 sm:pb-0">
+          <Button type="submit" size="lg" className="w-full" loading={submitting}>
+            {submitting ? t('myCrops.submittingAdd') : t('myCrops.submitAdd')}
+          </Button>
+        </div>
       </form>
     </Modal>
   );

@@ -7,8 +7,47 @@
     "prices": "Prices",
     "askExpert": "Ask Expert",
     "profile": "Profile",
+    "more": "More",
+    "notifications": "Notifications",
     "admin": "Admin",
+    "backToAdmin": "Back to Admin",
     "logout": "Logout"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Weather warnings, crop advisories, and mandi updates",
+    "bellAria": "Notifications, {{count}} unread",
+    "bellAriaNone": "Notifications, no unread alerts",
+    "newArrived": "{{count}} new notification received",
+    "markAllRead": "Mark all as read",
+    "markingAllRead": "Marking read...",
+    "markedReadSuccess": "Notification marked as read.",
+    "markedAllReadSuccess": "All loaded notifications marked as read.",
+    "markReadError": "Could not update notification status.",
+    "viewAll": "View all",
+    "emptyTitle": "You're all caught up",
+    "emptyBody": "No notifications right now. We will alert you here when new weather or crop advisories arrive.",
+    "emptyFiltered": "No notifications match these filters.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "close": "Close notifications",
+    "justNow": "Just now",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "read": "Read",
+      "allTypes": "All types",
+      "weather": "Weather",
+      "price": "Prices",
+      "crop": "Crop",
+      "system": "System"
+    },
+    "types": {
+      "weather": "Weather alert",
+      "price": "Price alert",
+      "crop": "Crop advisory",
+      "system": "System notice"
+    }
   },
   "language": {
     "english": "English",

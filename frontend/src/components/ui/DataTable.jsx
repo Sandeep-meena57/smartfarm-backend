@@ -14,10 +14,12 @@ export default function DataTable({
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-surface-2/60 text-xs font-semibold uppercase tracking-wider text-muted">
-              {columns.map((col) => (
+              {columns.map((col, colIdx) => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : ''} ${
+                  className={`px-4 py-3 ${
+                    colIdx === 0 ? 'sticky left-0 z-10 bg-surface' : ''
+                  } ${col.align === 'right' ? 'text-right' : ''} ${
                     col.headerClassName || ''
                   }`.trim()}
                 >
@@ -40,10 +42,12 @@ export default function DataTable({
                     </tr>
                   ) : (
                     <tr className="theme-transition hover:bg-surface-2/40">
-                      {columns.map((col) => (
+                      {columns.map((col, colIdx) => (
                         <td
                           key={col.key}
-                          className={`px-4 py-3 ${col.align === 'right' ? 'text-right' : ''} ${
+                          className={`px-4 py-3 ${
+                            colIdx === 0 ? 'sticky left-0 z-10 bg-surface' : ''
+                          } ${col.align === 'right' ? 'text-right' : ''} ${
                             col.numeric ? 'tabular-nums' : ''
                           } ${col.cellClassName || ''}`.trim()}
                         >

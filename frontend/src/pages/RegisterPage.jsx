@@ -158,6 +158,7 @@ export default function RegisterPage() {
           <Input
             id="reg-email"
             type="email"
+            inputMode="email"
             autoComplete="email"
             label={t('auth.email')}
             value={email}

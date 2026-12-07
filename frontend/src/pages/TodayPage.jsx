@@ -274,8 +274,8 @@ export default function TodayPage() {
 
       {!loading && !missingLocation && !errorState && data && (
         <StaggerGroup className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          {/* Tile 1 (Largest): Recommendation & Crop Guidance */}
-          <FadeUpItem className="md:col-span-7">
+          {/* Tile 1 (Largest): Recommendation & Crop Guidance (first on mobile & desktop) */}
+          <FadeUpItem className="order-1 md:order-1 md:col-span-7">
             <Card className="h-full p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div>
@@ -319,13 +319,13 @@ export default function TodayPage() {
             </Card>
           </FadeUpItem>
 
-          {/* Tile 2: District Weather */}
-          <FadeUpItem className="md:col-span-5">
+          {/* Tile 2: District Weather (3rd on mobile after alerts, 2nd on desktop) */}
+          <FadeUpItem className="order-3 md:order-2 md:col-span-5">
             <WeatherScene weather={data.weather} />
           </FadeUpItem>
 
-          {/* Tile 3: Mandi Price Trend with Recharts Sparkline */}
-          <FadeUpItem className="md:col-span-5">
+          {/* Tile 3: Mandi Price Trend (4th on mobile, 3rd on desktop) */}
+          <FadeUpItem className="order-4 md:order-3 md:col-span-5">
             <Card interactive className="flex h-full flex-col justify-between p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -383,8 +383,8 @@ export default function TodayPage() {
             </Card>
           </FadeUpItem>
 
-          {/* Tile 4: Crop Calendar */}
-          <FadeUpItem className="md:col-span-4">
+          {/* Tile 4: Crop Calendar (5th on mobile, 4th on desktop) */}
+          <FadeUpItem className="order-5 md:order-4 md:col-span-4">
             <Card className="flex h-full flex-col justify-between p-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -445,8 +445,8 @@ export default function TodayPage() {
             </Card>
           </FadeUpItem>
 
-          {/* Tile 5: Weather & Field Alerts */}
-          <FadeUpItem className="md:col-span-3">
+          {/* Tile 5: Weather & Field Alerts (2nd on mobile right after recommendation, 5th on desktop) */}
+          <FadeUpItem className="order-2 md:order-5 md:col-span-3">
             <Card className="h-full p-5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">

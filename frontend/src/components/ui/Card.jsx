@@ -9,7 +9,7 @@ export function Card({
 }) {
   const prefersReducedMotion = useReducedMotion();
   const baseClasses =
-    'theme-transition rounded-[10px] border border-border bg-surface text-text shadow-sm';
+    '@container theme-transition rounded-[10px] border border-border bg-surface text-text shadow-sm';
 
   if (interactive && !prefersReducedMotion) {
     const MotionTag = motion[Tag] || motion.div;
