@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Droplets, Sun, Wind } from 'lucide-react';
-import { Card } from '../ui';
+import { Card } from './ui';
 import ForecastStrip from './ForecastStrip';
 
 function resolveWeatherIcon(condition) {
