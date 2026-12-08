@@ -1,6 +1,7 @@
 package com.smartfarm.smartfarm.controller;
 
 import com.smartfarm.smartfarm.DTO.AdminUpdateUserRequest;
+import com.smartfarm.smartfarm.DTO.ChangePasswordRequest;
 import com.smartfarm.smartfarm.DTO.UpdateProfileRequest;
 import com.smartfarm.smartfarm.DTO.UserResponse;
 import com.smartfarm.smartfarm.entity.Role;
@@ -20,7 +21,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -61,6 +62,14 @@ public class UserController {
     public ResponseEntity<UserResponse> updateMyProfile(@Valid @RequestBody UpdateProfileRequest request) {
         String email = currentUserService.getCurrentUserEmail();
         return ResponseEntity.ok(userService.updateProfile(email, request));
+    }
+
+    @PostMapping("/me/password")
+    @Operation(summary = "Change password for the currently logged-in user")
+    public ResponseEntity<Map<String, String>> changeMyPassword(@Valid @RequestBody ChangePasswordRequest request) {
+        String email = currentUserService.getCurrentUserEmail();
+        userService.changePassword(email, request);
+        return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
     }
 
     @PreAuthorize("hasRole('ADMIN')")

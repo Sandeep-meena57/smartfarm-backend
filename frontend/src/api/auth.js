@@ -33,3 +33,11 @@ export async function updateProfileRequest(payload) {
   const { data } = await client.put('/api/users/me/profile', payload);
   return data;
 }
+
+export async function changePasswordRequest({ currentPassword, newPassword }) {
+  const { data } = await client.post('/api/users/me/password', {
+    currentPassword,
+    newPassword,
+  });
+  return data;
+}

@@ -7,6 +7,7 @@ import { parseApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { setAppLanguage } from '../i18n';
 import { Badge, Button, Card, ErrorState, Input, Select, useToast } from '../components/ui';
+import ChangePasswordCard from '../components/ChangePasswordCard';
 
 function getInitials(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -251,6 +252,8 @@ export default function ProfilePage() {
           </Button>
         </form>
       </Card>
+
+      <ChangePasswordCard />
 
       <Card as="section" className="p-4">
         <Button

@@ -1,5 +1,6 @@
 package com.smartfarm.smartfarm.service;
 
+import com.smartfarm.smartfarm.DTO.ChangePasswordRequest;
 import com.smartfarm.smartfarm.DTO.UpdateProfileRequest;
 import com.smartfarm.smartfarm.DTO.UserResponse;
 import com.smartfarm.smartfarm.entity.User;
@@ -11,6 +12,7 @@ import com.smartfarm.smartfarm.repositories.UserRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,6 +23,8 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepo userRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final PasswordChangeAttemptLimiter attemptLimiter;
 
     public User registerUser(User user) {
         return userRepo.save(user);
@@ -86,6 +90,31 @@ public class UserService {
         }
 
         return UserResponse.from(userRepo.save(user));
+    }
+
+    /**
+     * Verifies the user's current password, enforces rate limiting on failures,
+     * and updates the stored BCrypt hash with the new password.
+     */
+    public void changePassword(String email, ChangePasswordRequest request) {
+        attemptLimiter.ensureAllowed(email);
+
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            attemptLimiter.recordFailure(email);
+            throw new BadRequestException("Current password is incorrect");
+        }
+
+        if (request.getNewPassword().equals(request.getCurrentPassword())
+                || passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw new BadRequestException("New password must be different from current password");
+        }
+
+        attemptLimiter.reset(email);
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepo.save(user);
     }
 
     public void deleteUser(Long id) {
