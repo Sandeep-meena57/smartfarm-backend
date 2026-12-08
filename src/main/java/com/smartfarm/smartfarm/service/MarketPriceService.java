@@ -1,42 +1,56 @@
 package com.smartfarm.smartfarm.service;
+
+import com.smartfarm.smartfarm.DTO.MarketPriceRequest;
+import com.smartfarm.smartfarm.DTO.MarketPriceResponse;
 import com.smartfarm.smartfarm.entity.MarketPrice;
+import com.smartfarm.smartfarm.exception.ResourceNotFoundException;
 import com.smartfarm.smartfarm.repositories.MarketPriceRepo;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
+@RequiredArgsConstructor
 public class MarketPriceService {
-    @Autowired
-    private MarketPriceRepo marketPriceRepo;
-     public  MarketPrice addPrice(MarketPrice marketPrice){
-         return marketPriceRepo.save(marketPrice);
 
-     }
-     public  MarketPrice getById(Long id){
+    private final MarketPriceRepo marketPriceRepo;
 
-         return marketPriceRepo.findById(id).orElseThrow(()->new RuntimeException("market price not found"));
-     }
+    public MarketPriceResponse addPrice(MarketPriceRequest request) {
+        MarketPrice price = new MarketPrice();
+        price.setCropName(request.getCropName().trim());
+        price.setPricePerKg(request.getPricePerKg());
+        price.setDate(request.getDate());
+        return MarketPriceResponse.from(marketPriceRepo.save(price));
+    }
 
-     public List<MarketPrice> getPriceByCrop(String cropName){
-         return marketPriceRepo.findByCropNameOrderByDateDesc(cropName);
-     }
+    public MarketPriceResponse getById(Long id) {
+        MarketPrice price = marketPriceRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("market price not found"));
+        return MarketPriceResponse.from(price);
+    }
 
-     public List<MarketPrice> getAllPrices(){
-         return marketPriceRepo.findAll();
-     }
+    public Page<MarketPriceResponse> getPriceByCrop(String cropName, Pageable pageable) {
+        return marketPriceRepo.findByCropName(cropName, pageable).map(MarketPriceResponse::from);
+    }
 
-     public MarketPrice updatedPrice(Long id,MarketPrice updatedMarketPrice){
-         MarketPrice price = marketPriceRepo.findById(id).orElseThrow(()->new RuntimeException("Price Not Found "));
-         price.setPricePerKg(updatedMarketPrice.getPricePerKg());
-         price.setDate(updatedMarketPrice.getDate());
-         price.setCropName(updatedMarketPrice.getCropName());
+    public Page<MarketPriceResponse> getAllPrices(Pageable pageable) {
+        return marketPriceRepo.findAll(pageable).map(MarketPriceResponse::from);
+    }
 
-         return marketPriceRepo.save(price);
-     }
+    public MarketPriceResponse updatedPrice(Long id, MarketPriceRequest request) {
+        MarketPrice price = marketPriceRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Price Not Found "));
+        price.setPricePerKg(request.getPricePerKg());
+        price.setDate(request.getDate());
+        price.setCropName(request.getCropName().trim());
+        return MarketPriceResponse.from(marketPriceRepo.save(price));
+    }
 
-     public  void deleteMarketPrice(Long id){
-          marketPriceRepo.deleteById(id);
-     }
+    public void deleteMarketPrice(Long id) {
+        if (!marketPriceRepo.existsById(id)) {
+            throw new ResourceNotFoundException("market price not found");
+        }
+        marketPriceRepo.deleteById(id);
+    }
 }

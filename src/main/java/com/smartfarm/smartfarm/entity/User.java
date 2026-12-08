@@ -1,5 +1,6 @@
 package com.smartfarm.smartfarm.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,8 +24,22 @@ public class User {
     @Column(unique = true)
     private String email;
 
+    @JsonIgnore
     private String password;
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    @Builder.Default
+    private String state = "Madhya Pradesh";
+
+    private String district;
+
+    private Double latitude;
+
+    private Double longitude;
+
+    private String soilType;
+
+    private String preferredLanguage;
 }

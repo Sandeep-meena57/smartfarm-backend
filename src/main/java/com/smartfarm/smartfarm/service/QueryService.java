@@ -1,47 +1,69 @@
 package com.smartfarm.smartfarm.service;
 
+import com.smartfarm.smartfarm.DTO.AnswerRequest;
+import com.smartfarm.smartfarm.DTO.QueryRequest;
+import com.smartfarm.smartfarm.DTO.QueryResponse;
 import com.smartfarm.smartfarm.entity.Query;
 import com.smartfarm.smartfarm.entity.User;
+import com.smartfarm.smartfarm.exception.ResourceNotFoundException;
 import com.smartfarm.smartfarm.repositories.QueryRepo;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class QueryService {
 
-    @Autowired
-    private QueryRepo queryRepo;
+    private final QueryRepo queryRepo;
+    private final CurrentUserService currentUserService;
 
-    public Query submitQuery(Query query) {
-        query.setAskedAt(LocalDateTime.now());
-        return queryRepo.save(query);
+    public QueryResponse submitQuery(QueryRequest request) {
+        User user = currentUserService.getCurrentUser();
+        Query query = new Query();
+        query.setQuestions(request.getQuestions().trim());
+        query.setUser(user);
+        query.setAskedAt(LocalDateTime.now(ZoneId.of("Asia/Kolkata")));
+        return QueryResponse.forFarmer(queryRepo.save(query));
     }
 
-    public Query getQueryById(Long id) {
-        return queryRepo.findById(id).orElseThrow(() -> new RuntimeException("Query not found"));
+    public Page<QueryResponse> getMyQueries(Pageable pageable) {
+        User user = currentUserService.getCurrentUser();
+        return queryRepo.findByUser(user, pageable).map(QueryResponse::forFarmer);
     }
 
-    public List<Query> getQueriesByUser(User user) {
-        return queryRepo.findByUser(user);
+    public QueryResponse getQueryById(Long id) {
+        Query query = queryRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Query not found"));
+        return QueryResponse.forAdmin(query);
     }
 
-    public List<Query> getAllQueries() {
-        return queryRepo.findAll();
+    public List<QueryResponse> getQueriesByUser(User user) {
+        return queryRepo.findByUser(user).stream()
+                .map(QueryResponse::forAdmin)
+                .toList();
     }
 
-    public Query updateQuery(Long id, Query updated) {
-        Query query = queryRepo.findById(id).orElseThrow(() -> new RuntimeException("Query not found"));
-        query.setQuestions(updated.getQuestions());
-        query.setAnswers(updated.getAnswers());
-        query.setAskedAt(updated.getAskedAt());
-        query.setUser(updated.getUser());
-        return queryRepo.save(query);
+    public Page<QueryResponse> getAllQueries(Pageable pageable) {
+        return queryRepo.findAll(pageable).map(QueryResponse::forAdmin);
+    }
+
+    public QueryResponse answerQuery(Long id, AnswerRequest request) {
+        Query query = queryRepo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Query not found"));
+        query.setAnswers(request.getAnswers().trim());
+        return QueryResponse.forAdmin(queryRepo.save(query));
     }
 
     public void deleteQuery(Long id) {
+        if (!queryRepo.existsById(id)) {
+            throw new ResourceNotFoundException("Query not found");
+        }
         queryRepo.deleteById(id);
     }
 }

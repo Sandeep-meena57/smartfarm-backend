@@ -1,39 +1,47 @@
 package com.smartfarm.smartfarm.service;
 
+import com.smartfarm.smartfarm.DTO.TipRequest;
+import com.smartfarm.smartfarm.DTO.TipResponse;
 import com.smartfarm.smartfarm.entity.FarmingTip;
 import com.smartfarm.smartfarm.entity.User;
 import com.smartfarm.smartfarm.repositories.FarmingTipRepo;
-import com.smartfarm.smartfarm.repositories.UserRepo;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Service
+@RequiredArgsConstructor
 public class FarmingTipService {
-    @Autowired
-    private  FarmingTipRepo farmingTipRepo;
-    @Autowired
-    private UserRepo userRepo;
 
-    public FarmingTip addTip(FarmingTip tip, String farmerEmail) {
-        User user = userRepo.findByEmail(farmerEmail).orElseThrow();
-        tip.setUser(user);
-        return farmingTipRepo.save(tip);
+    private final FarmingTipRepo farmingTipRepo;
+    private final CurrentUserService currentUserService;
+
+    public TipResponse addTip(TipRequest request) {
+        User user = currentUserService.getCurrentUser();
+        FarmingTip tip = FarmingTip.builder()
+                .title(request.getTitle().trim())
+                .content(request.getContent().trim())
+                .cropType(request.getCropType())
+                .region(request.getRegion())
+                .date(LocalDate.now(ZoneId.of("Asia/Kolkata")))
+                .user(user)
+                .build();
+        return TipResponse.from(farmingTipRepo.save(tip));
     }
 
-
-    public List<FarmingTip> getAllTips() {
-        return farmingTipRepo.findAll();
+    public Page<TipResponse> getAllTips(Pageable pageable) {
+        return farmingTipRepo.findAll(pageable).map(TipResponse::from);
     }
 
-
-    public List<FarmingTip> getTipsByRegion(String region) {
-        return farmingTipRepo.findByRegion(region);
+    public Page<TipResponse> getTipsByRegion(String region, Pageable pageable) {
+        return farmingTipRepo.findByRegion(region, pageable).map(TipResponse::from);
     }
 
-
-    public List<FarmingTip> getTipsByCrop(String cropType) {
-        return farmingTipRepo.findByCropType(cropType);
+    public Page<TipResponse> getTipsByCrop(String cropType, Pageable pageable) {
+        return farmingTipRepo.findByCropType(cropType, pageable).map(TipResponse::from);
     }
 }
